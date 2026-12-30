@@ -69,6 +69,15 @@ return {
         vim.lsp.enable({ lsp })
       end
 
+      vim.lsp.config('blood', {
+        cmd = { 'blood', 'lsp' },
+        filetypes = { 'blood' },
+        root_markers = { 'workspace.blood', 'package.blood', '.git' },
+        on_attach = on_attach,
+        capabilities = capabilities,
+      })
+      vim.lsp.enable('blood')
+
       vim.lsp.config('ruff', {
         init_options = {
           settings = {
@@ -264,8 +273,12 @@ return {
       end, { desc = "Format buffer" })
       require("conform").setup({
         formatters_by_ft = {
-          javascript = { "prettierd", "prettier", stop_after_first = true },
-          typescript = { "prettierd", "prettier", stop_after_first = true },
+          javascript = { "oxfmt", "prettierd", "prettier", stop_after_first = true },
+          typescript = { "oxfmt", "prettierd", "prettier", stop_after_first = true },
+        },
+        formatters = {
+          -- Only projects with an .oxfmtrc use oxfmt; the rest fall through to prettier.
+          oxfmt = { require_cwd = true },
         },
         format_on_save = {
           timeout_ms = 500,
